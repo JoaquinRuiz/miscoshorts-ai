@@ -103,7 +103,6 @@ _RESPONSE_FORMATS = [
 
 class OpenAIBackend:
     def __init__(self, settings: Settings):
-        import httpx
         from openai import OpenAI
 
         self.name = settings.openai_model
@@ -112,7 +111,7 @@ class OpenAIBackend:
         self._client = OpenAI(
             base_url=settings.openai_base_url,
             api_key=settings.openai_api_key,
-            timeout=httpx.Timeout(7200),
+            timeout=7200.0,  # a plain number works with both the httpx and httpx2 based SDKs
         )
         self._format = 0
 
