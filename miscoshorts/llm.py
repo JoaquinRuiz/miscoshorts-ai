@@ -1,4 +1,4 @@
-"""Ask an LLM (Gemini or any OpenAI-compatible API) for the best Shorts in a transcript."""
+"""Ask an LLM (Gemini, Claude or any OpenAI-compatible API) for the best Shorts in a transcript."""
 
 from __future__ import annotations
 
@@ -103,7 +103,6 @@ _RESPONSE_FORMATS = [
 
 class OpenAIBackend:
     def __init__(self, settings: Settings):
-        import httpx
         from openai import OpenAI
 
         self.name = settings.openai_model
@@ -112,7 +111,7 @@ class OpenAIBackend:
         self._client = OpenAI(
             base_url=settings.openai_base_url,
             api_key=settings.openai_api_key,
-            timeout=httpx.Timeout(7200),
+            timeout=7200.0,  # a plain number works with both the httpx and httpx2 based SDKs
         )
         self._format = 0
 
@@ -143,7 +142,11 @@ def make_backend(settings: Settings) -> Backend:
         return GeminiBackend(settings)
     if settings.backend == "openai":
         return OpenAIBackend(settings)
-    raise ValueError(f"Backend no soportado: {settings.backend!r} (usa 'gemini' u 'openai')")
+    if settings.backend == "claude":
+        from miscoshorts.claude import ClaudeBackend
+
+        return ClaudeBackend(settings)
+    raise ValueError(f"Backend no soportado: {settings.backend!r} (usa 'gemini', 'claude' u 'openai')")
 
 
 def format_transcript(segments: list[dict]) -> str:

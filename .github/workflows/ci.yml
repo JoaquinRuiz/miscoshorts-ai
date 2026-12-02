@@ -27,10 +27,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps -e .
-          pip install "moviepy>=2.1,<3" "pillow>=10.1" numpy python-dotenv "openai>=1.40" httpx pytest ruff
+          pip install "moviepy>=2.1,<3" "pillow>=10.1" numpy python-dotenv "openai>=1.40" httpx "anthropic>=2.16" pytest ruff
       - name: Lint
         run: |
           ruff check .
           ruff format --check .
       - name: Test
         run: pytest -q
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and check the package
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          twine check --strict dist/*

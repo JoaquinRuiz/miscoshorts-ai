@@ -59,6 +59,9 @@ class Settings:
     openai_base_url: str = "http://localhost:11434/v1"
     openai_model: str = "qwen3:30b"
     openai_api_key: str = "none"
+    anthropic_api_key: str | None = None
+    claude_model: str = "claude-opus-5-5"
+    claude_effort: str = "medium"  # low | medium | high | xhigh | max
     chunk_chars: int | None = None  # None = backend default
     temperature: float = 0.7
     # Transcription
@@ -80,14 +83,23 @@ class Settings:
 
     @property
     def llm_model(self) -> str:
-        return self.gemini_model if self.backend == "gemini" else self.openai_model
+        return {"gemini": self.gemini_model, "claude": self.claude_model}.get(self.backend, self.openai_model)
+
+    @llm_model.setter
+    def llm_model(self, model: str) -> None:
+        if self.backend == "gemini":
+            self.gemini_model = model
+        elif self.backend == "claude":
+            self.claude_model = model
+        else:
+            self.openai_model = model
 
     @property
     def effective_chunk_chars(self) -> int:
         if self.chunk_chars:
             return self.chunk_chars
-        # Gemini has a huge context; local servers often default to 4k-8k tokens.
-        return 400_000 if self.backend == "gemini" else 10_000
+        # Gemini and Claude have huge contexts; local servers often default to 4k-8k tokens.
+        return 400_000 if self.backend in ("gemini", "claude") else 10_000
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -111,6 +123,9 @@ class Settings:
             openai_base_url=_env("OPENAI_BASE_URL", cls.openai_base_url),
             openai_model=_env("OPENAI_MODEL", cls.openai_model),
             openai_api_key=_env("OPENAI_API_KEY", cls.openai_api_key),
+            anthropic_api_key=_env("ANTHROPIC_API_KEY"),
+            claude_model=_env("CLAUDE_MODEL", cls.claude_model),
+            claude_effort=_env("CLAUDE_EFFORT", cls.claude_effort).lower(),
             chunk_chars=int(chunk) if chunk else None,
             use_whisper_api=_env_bool("USE_WHISPER_API", False),
             whisper_api_url=_env("WHISPER_API_URL", cls.whisper_api_url),

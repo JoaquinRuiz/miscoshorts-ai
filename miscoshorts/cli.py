@@ -35,8 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-seconds", type=float, default=None, help="longest Short (default: 60)")
 
     ai = p.add_argument_group("AI")
-    ai.add_argument("--backend", choices=["gemini", "openai"], help="LLM backend (env CEREBRO_BACKEND)")
-    ai.add_argument("--model", help="LLM model (env GEMINI_MODEL / OPENAI_MODEL)")
+    ai.add_argument(
+        "--backend", choices=["gemini", "claude", "openai"], help="LLM backend (env CEREBRO_BACKEND)"
+    )
+    ai.add_argument("--model", help="LLM model (env GEMINI_MODEL / CLAUDE_MODEL / OPENAI_MODEL)")
     ai.add_argument(
         "--chunk-chars",
         type=int,
@@ -69,10 +71,7 @@ def settings_from_args(args: argparse.Namespace) -> Settings:
     if args.backend:
         s.backend = args.backend
     if args.model:
-        if s.backend == "gemini":
-            s.gemini_model = args.model
-        else:
-            s.openai_model = args.model
+        s.llm_model = args.model
     if args.chunk_chars:
         s.chunk_chars = args.chunk_chars
     if args.lang:

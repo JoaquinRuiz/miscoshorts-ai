@@ -5,17 +5,29 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "miscoshorts-ai"
 dynamic = ["version"]
-description = "Turn long YouTube videos into viral Shorts with AI: Whisper + Gemini or local LLMs + MoviePy."
+description = "Turn long YouTube videos into viral Shorts with AI: Whisper + Gemini, Claude or local LLMs + MoviePy."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Joaquín Ruiz" }]
 requires-python = ">=3.10"
-keywords = ["youtube", "shorts", "whisper", "gemini", "ollama", "moviepy", "video", "subtitles"]
+keywords = ["youtube", "shorts", "tiktok", "reels", "whisper", "gemini", "claude", "ollama", "moviepy", "video", "subtitles", "opusclip"]
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Multimedia :: Video",
+    "Topic :: Multimedia :: Video :: Conversion",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
     "yt-dlp>=2025.1.1",
@@ -33,19 +45,23 @@ dependencies = [
 [project.optional-dependencies]
 faster = ["faster-whisper>=1.0"]
 smartcrop = ["opencv-python-headless>=4.8,<5"]
-all = ["miscoshorts-ai[faster,smartcrop]"]
-dev = ["pytest>=8", "ruff>=0.6"]
+claude = ["anthropic>=2.16"]
+ui = ["gradio>=5"]
+all = ["miscoshorts-ai[faster,smartcrop,claude,ui]"]
+dev = ["pytest>=8", "ruff>=0.6", "build", "twine"]
 
 [project.scripts]
 miscoshorts = "miscoshorts.cli:main"
+miscoshorts-ui = "miscoshorts.ui:main"
 
 [project.urls]
 Homepage = "https://github.com/JoaquinRuiz/miscoshorts-ai"
 Tutorial = "https://youtu.be/zukJLVUwMxA"
 Issues = "https://github.com/JoaquinRuiz/miscoshorts-ai/issues"
+Changelog = "https://github.com/JoaquinRuiz/miscoshorts-ai/blob/main/CHANGELOG.md"
 
-[tool.setuptools]
-packages = ["miscoshorts"]
+[tool.setuptools.packages.find]
+include = ["miscoshorts*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "miscoshorts.__version__" }
@@ -56,6 +72,7 @@ miscoshorts = ["assets/fonts/*"]
 [tool.ruff]
 line-length = 110
 target-version = "py310"
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
