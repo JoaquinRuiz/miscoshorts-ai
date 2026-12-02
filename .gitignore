@@ -131,3 +131,6 @@ cache/
 
 # Miscoshorts outputs
 short_con_subs*.json
+
+# Web UI output
+miscoshorts_output/

@@ -1,4 +1,4 @@
-"""Ask an LLM (Gemini or any OpenAI-compatible API) for the best Shorts in a transcript."""
+"""Ask an LLM (Gemini, Claude or any OpenAI-compatible API) for the best Shorts in a transcript."""
 
 from __future__ import annotations
 
@@ -143,7 +143,11 @@ def make_backend(settings: Settings) -> Backend:
         return GeminiBackend(settings)
     if settings.backend == "openai":
         return OpenAIBackend(settings)
-    raise ValueError(f"Backend no soportado: {settings.backend!r} (usa 'gemini' u 'openai')")
+    if settings.backend == "claude":
+        from miscoshorts.claude import ClaudeBackend
+
+        return ClaudeBackend(settings)
+    raise ValueError(f"Backend no soportado: {settings.backend!r} (usa 'gemini', 'claude' u 'openai')")
 
 
 def format_transcript(segments: list[dict]) -> str:
